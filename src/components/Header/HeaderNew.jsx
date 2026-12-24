@@ -2,7 +2,7 @@ import React, {Component} from 'react'
 import style from './Header.module.css'
 import menuLogo from '../../common/img/menuLogo.png'
 import {connect} from "react-redux";
-import {changedThemeAC, changeNavBarAC} from "../../reducers/reducer";
+import {changeNavBarAC} from "../../reducers/reducer";
 
 class HeaderNew extends Component {
 
