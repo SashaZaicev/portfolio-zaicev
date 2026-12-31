@@ -1,16 +1,17 @@
-import React, {useState} from 'react'
-import emailjs from 'emailjs-com'
+import React, {useEffect, useState} from 'react'
 
 export default function Contacts({ru}) {
-    const [state,setState] = useState('idle')
+    const [state,setState] = useState('initial')
+    useEffect(() => { setState('idle') }, [])
     const t = (en,rus) => ru ? rus : en
-    const offline = window.location.protocol === 'file:'
+    const offline = typeof window !== 'undefined' && window.location.protocol === 'file:'
     async function send(e) {
         e.preventDefault()
-        if (offline || state === 'sending') return
+        if (offline || state === 'initial' || state === 'sending') return
         const form = e.currentTarget
         setState('sending')
         try {
+            const {default: emailjs} = await import('emailjs-com')
             await emailjs.sendForm('service_1i4a8m8', 'template_f61p9zj', form, 'user_UvAgBrcpDMGIoNpmxFnZ0')
             form.reset()
             setState('sent')
@@ -26,7 +27,7 @@ export default function Contacts({ru}) {
             <label>{t('Name','Имя')}<input name="from_name" required/></label>
             <label>Email<input name="user_email" type="email" required/></label>
             <label>{t('Message','Сообщение')}<textarea name="message" required/></label>
-            <button type="submit" className="primary" disabled={offline || state==='sending'}>{state==='sending' ? '…' : t('Send test message','Отправить тестовое сообщение')}</button>
+            <button type="submit" className="primary" disabled={offline || state==='initial' || state==='sending'}>{state==='sending' ? '…' : t('Send test message','Отправить тестовое сообщение')}</button>
             <span role="status">{state==='error' ? t('Could not send. Try again.','Ошибка отправки. Попробуйте ещё раз.') : state==='sent' && t('Test message sent.','Тестовое сообщение отправлено.')}</span>
         </form>
     </details>

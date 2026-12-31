@@ -14,7 +14,7 @@
   },
   "scripts": {
     "start": "vite",
-    "build": "vite build",
+    "build": "vite build && node prerender.mjs",
     "test": "vitest run",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build"

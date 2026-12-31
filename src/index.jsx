@@ -9,13 +9,18 @@ import {Provider} from "react-redux";
 import {BrowserRouter} from "react-router-dom";
 
 
-ReactDOM.render(
+const root = document.getElementById('root')
+const mount = root.hasChildNodes() ? ReactDOM.hydrate : ReactDOM.render
+const ru = window.location.pathname.endsWith('/ru/')
+document.documentElement.lang = ru ? 'ru' : 'en'
+
+mount(
     <BrowserRouter>
         <Provider store={store}>
-            <App/>
+            <App ru={ru}/>
         </Provider>
     </BrowserRouter>
-    , document.getElementById('root'));
+    , root);
 
 
 serviceWorker.unregister();

@@ -11,10 +11,20 @@ test('switches language, CV and theme, and keeps project anchors', () => {
     document.body.appendChild(root)
     try {
         act(() => { ReactDOM.render(<App/>,root) })
-        const [language, theme] = root.querySelectorAll('.tools button')
-        act(() => {language.click(); theme.click()})
+        const theme = root.querySelector('.tools button')
+        expect(root.querySelector('.language').pathname).toBe('/ru/')
+        expect(root.querySelector('.cv').href).toContain('cv-EN.pdf')
+        act(() => {theme.click(); ReactDOM.render(<App ru/>, root)})
         expect(root.querySelector('.cv').href).toContain('cv-RU.pdf')
         expect(root.querySelector('.day')).toBeTruthy()
+        expect(root.querySelector('.language').pathname).toBe('/')
+        for (const image of root.querySelectorAll('.case img')) {
+            expect(image.width).toBeGreaterThan(0)
+            expect(image.height).toBeGreaterThan(0)
+            expect(image.srcset.split(', ')).toHaveLength(4)
+            expect(image.src).toMatch(/\.webp$/)
+            expect(image.loading || image.getAttribute('loading')).toBe('lazy')
+        }
         for (const link of root.querySelectorAll('nav a')) expect(root.querySelector(link.hash)).toBeTruthy()
         expect(root.querySelectorAll('.case')).toHaveLength(6)
     } finally {act(()=>{ReactDOM.unmountComponentAtNode(root)});root.remove()}
@@ -51,7 +61,7 @@ test('opens the localized case, closes it and switches to the video', () => {
         expect(root.querySelector('dialog .secondary').href).toContain('Checkup-Demo-EN.pdf')
         act(() => { root.querySelector('dialog').dispatchEvent(new Event('close')) })
         expect(root.querySelector('dialog')).toBeNull()
-        act(() => { root.querySelector('.tools button').click() })
+        act(() => { ReactDOM.render(<App ru/>,root) })
         act(() => { cards[5].click() })
         expect(root.querySelector('video').src).toContain('Easter-Eggs-RU.mp4')
     } finally {

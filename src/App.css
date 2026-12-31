@@ -16,7 +16,7 @@ body{margin:0}
 .brand span{font:800 1.65rem/1 monospace;letter-spacing:-.14em;margin-right:.25rem;color:var(--green)}
 .site nav{flex-wrap:wrap;gap:clamp(1rem,3vw,3rem);color:var(--muted)}
 .tools{font-size:.9rem;font-weight:600;gap:1rem}
-.tools button{display:grid;place-items:center;min-height:40px}
+.tools button,.tools .language{display:grid;place-items:center;min-height:40px}
 .site .cv,.site .secondary,.site .primary{display:inline-flex;align-items:center;gap:.6em;justify-content:center;padding:.74em 1.4em;font-weight:600;border:1px solid var(--line);border-radius:9px;max-width:100%}
 .site .cv{color:var(--green);border-color:var(--green);padding:.55em 1.1em}
 .site .primary,.site .cv:hover{background:var(--solid);color:#001d25;border-color:transparent}
@@ -83,7 +83,7 @@ body{margin:0}
 .case p{margin-top:.6rem;font-size:.98rem}
 .cover{position:relative;display:block;overflow:hidden;aspect-ratio:1.78;container-type:inline-size;background:linear-gradient(135deg,#102459,#2963bd)}
 .cover:before{mask-image:none;background-size:16px 16px}
-.cover img{display:block;width:82%;position:absolute;top:14%;left:9%;border-radius:2cqw;box-shadow:0 6px 26px #01061955}
+.cover img{display:block;height:auto;width:82%;position:absolute;top:14%;left:9%;border-radius:2cqw;box-shadow:0 6px 26px #01061955}
 .korona{background:linear-gradient(120deg,#763421,#fa9c60)}
 .korona img:first-child{left:6%;width:77%}
 .korona img+img{left:68%;width:25%;top:23%;border:3px solid #14243c;border-radius:3cqw}

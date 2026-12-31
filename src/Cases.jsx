@@ -1,21 +1,11 @@
 import React, {useEffect, useRef} from 'react'
-import checkEn from './assets/ui-en.png'
-import checkRu from './assets/ui-ru.png'
-import desktop from './assets/kor10.png'
-import mobile from './assets/kor11.png'
-import account from './assets/cos0.png'
-import services from './assets/cos1.png'
-import address from './assets/cos2.png'
-import diagram from './assets/1366.png'
-import outleto from './assets/outl-after.png'
-
 export function getCases(ru) {
     const t = (en, russian) => ru ? russian : en
     return [
         {
             id: 'check', title: 'Checkup', tech: 'Chrome Extension · Technical SEO',
             url: 'https://chromewebstore.google.com/detail/checkup-%E2%80%94-seo-page-check/ccbjifkjndoceimingbdhloekbhfcgfe',
-            link: 'Chrome Web Store', file: 'Checkup-Demo', images: [ru ? checkRu : checkEn],
+            link: 'Chrome Web Store', file: 'Checkup-Demo', images: [ru ? 'ui-ru' : 'ui-en'],
             intro: t('An SEO extension that highlights the exact element behind a warning.',
                 'Расширение для SEO-проверок, которое подсвечивает проблемный элемент на странице.'),
             detail: t('When several images are missing alt text, a list of warnings only gets you so far. I built a “Show on page” action so a teammate can see which banner needs a description.',
@@ -35,7 +25,7 @@ export function getCases(ru) {
         },
         {
             id: 'korona', title: 'Korona.by', tech: 'Next.js · React',
-            url: 'https://korona.by/', file: 'Korona', images: [desktop, mobile],
+            url: 'https://korona.by/', file: 'Korona', images: ['kor10', 'kor11'],
             intro: t('Reusable cards for a retail redesign, from five products per row to two.',
                 'Карточки товаров для редизайна торговой сети. Пять в ряд на десктопе, две на телефоне.'),
             detail: t('On the ARIOL team, I adapted layouts for the promotions and news pages. One headline could take two lines and the next four, so the cards had to work with real copy.',
@@ -45,7 +35,7 @@ export function getCases(ru) {
         },
         {
             id: 'auto', title: 'VeronAuto', tech: 'Flexbe · UX · Web Performance',
-            url: 'https://veronauto.ru/', file: 'VeronAuto', images: [diagram],
+            url: 'https://veronauto.ru/', file: 'VeronAuto', images: ['1366'],
             intro: t('An interactive repair form lets drivers point to damage without knowing the part name.',
                 'Клиенты сервиса отмечают повреждения на схеме машины, даже если не знают названий деталей.'),
             detail: t('I redesigned the site and built a diagram where you can select both doors, mark a dent on one and a scratch on the other. Drivers with photos can skip the diagram.',
@@ -55,7 +45,7 @@ export function getCases(ru) {
         },
         {
             id: 'tv', title: 'COSMOS TV', tech: 'React Native · Android',
-            url: 'https://cosmos-telecom.by/', file: 'COSMOS-TV', images: [account, services, address],
+            url: 'https://cosmos-telecom.by/', file: 'COSMOS-TV', images: ['cos0', 'cos1', 'cos2'],
             intro: t('I migrated a live Android subscriber app to React Native 0.77.3.',
                 'Перевёл действующее Android-приложение для абонентов на React Native 0.77.3.'),
             detail: t('The Android build broke when dependencies changed together. I upgraded libraries in stages to isolate version conflicts and get the app building again.',
@@ -65,7 +55,7 @@ export function getCases(ru) {
         },
         {
             id: 'eggs', title: t('Hidden interactions', 'Пасхалки на сайтах'), tech: 'JavaScript · CSS',
-            video: true, file: 'Easter-Eggs', images: [outleto],
+            video: true, file: 'Easter-Eggs', images: ['outl-after'],
             intro: t('Five small surprises I built for Outleto, VeronAuto and Mcoffee.',
                 'Пять маленьких сюрпризов, которые я сделал для Outleto, VeronAuto и Mcoffee.'),
             detail: t('Click the zero on Outleto’s 404 page five times. A shopping bag appears with its own 404 sign. On VeronAuto you can eat a cookie, flash the hazard lights or drive away with a Christmas tree.',
@@ -76,9 +66,30 @@ export function getCases(ru) {
     ]
 }
 
-export function Cover({item, ru}) {
+const dimensions = {
+    'ui-en': [1280, 1200], 'ui-ru': [1280, 1200], kor10: [1360, 854], kor11: [390, 820],
+    cos0: [1080, 2340], cos1: [1080, 2338], cos2: [1080, 2340],
+    '1366': [1366, 820], 'outl-after': [1366, 768]
+}
+
+function Screenshot({name, expanded}) {
+    const [width, height] = dimensions[name]
+    const narrow = name.startsWith('cos') || name === 'kor11'
+    const widths = narrow ? [128, 192, 256, 384] : [320, 480, 640, 960]
+    const path = width => import.meta.env.BASE_URL + 'screens/' + name + '-' + width + '.webp'
+    // Browsers supporting auto use the actual card width for lazy images.
+    const sizes = expanded
+        ? (narrow ? '(max-width: 540px) 28vw, 148px' : '(max-width: 540px) 78vw, 420px')
+        : (narrow ? 'auto, (max-width: 620px) 26vw, 132px'
+            : 'auto, (max-width: 620px) 88vw, (max-width: 1060px) 44vw, 380px')
+    return <img alt="" width={width} height={height} loading={expanded ? 'eager' : 'lazy'} decoding="async"
+        sizes={sizes} srcSet={widths.map(w => path(w) + ' ' + w + 'w').join(', ')}
+        src={path(widths[1])}/>
+}
+
+export function Cover({item, ru, expanded = false}) {
     return <span className={'cover '+item.id} aria-hidden="true">
-        {item.images ? item.images.map(src => <img key={src} src={src} alt="" loading="lazy"/>) :
+        {item.images ? item.images.map(name => <Screenshot key={name} name={name} expanded={expanded}/>) :
             <span className="scores">
                 <span>PageSpeed Insights</span>
                 <span><b>62</b> → <b>100</b></span>
@@ -102,7 +113,7 @@ export function CaseDialog({item, ru, close}) {
         </div>
         <div className="reader">
             {item.video ? <video src={media} controls playsInline preload="metadata" aria-label={item.title}/> :
-                <Cover item={item} ru={ru}/>}
+                <Cover item={item} ru={ru} expanded/>}
             <div className="story">
                 <small>{item.tech}</small>
                 <h2 id="case-name">{item.title}</h2>

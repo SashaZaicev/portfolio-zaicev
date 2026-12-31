@@ -8,18 +8,11 @@
 
     <link rel="manifest" href="%BASE_URL%manifest.json" />
 
-    <meta name="description" content="Aliaksandr Zaitsau, frontend developer. React, Next.js and TypeScript projects, web performance case studies and technical SEO tools." />
+    <link rel="preload" href="/src/assets/hero.svg" as="image" type="image/svg+xml" fetchpriority="high" />
     <title>Aliaksandr Zaitsau | Frontend Developer</title>
   </head>
   <body>
-
     <div id="root"></div>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/emailjs-com@2/dist/email.min.js"></script>
-    <script type="text/javascript">
-      (function () {
-        emailjs.init("user_UvAgBrcpDMGIoNpmxFnZ0");
-      })();
-    </script>
     <script type="module" src="/src/index.jsx"></script>
   </body>
 </html>

@@ -13,8 +13,7 @@ function skills(t) { return [
     [t('Mobile & tools','Приложения и инструменты'), 'React Native, Chrome Extensions, Vite, Vitest']
 ] }
 
-export default function App() {
-    const [ru, setRu] = useState(false)
+export default function App({ru = false}) {
     const [light, setLight] = useState(false)
     const [clicks, setClicks] = useState(0)
     const [active, setActive] = useState('main')
@@ -22,8 +21,16 @@ export default function App() {
     const cv = import.meta.env.BASE_URL + 'cv-' + t('EN', 'RU') + '.pdf'
     const names = ru ? ['Главная', 'Проекты', 'Навыки', 'Контакты'] : ['Home', 'Work', 'Skills', 'Contact']
     useEffect(() => {
-        document.documentElement.lang = ru ? 'ru' : 'en'
-    }, [ru])
+        try {
+            setLight(sessionStorage.getItem('portfolio-theme') === 'light')
+        } catch { /* Storage may be disabled. */ }
+    }, [])
+    function toggleTheme() {
+        setLight(!light)
+        try {
+            sessionStorage.setItem('portfolio-theme', light ? 'dark' : 'light')
+        } catch { /* Keep the current page usable without storage. */ }
+    }
     useEffect(() => {
         function update() {
             const visible = sections.filter(id => document.getElementById(id).getBoundingClientRect().top <= 150)
@@ -40,8 +47,10 @@ export default function App() {
             <nav aria-label={t('Navigation','Навигация')}>{sections.map((id,i)=>
                 <a key={id} href={'#'+id} aria-current={active === id ? 'location' : undefined}>{names[i]}</a>)}</nav>
             <div className="tools">
-                <button onClick={()=>setRu(!ru)} aria-label={t('Switch to Russian','Переключить на английский')}>{t('RU','EN')}</button>
-                <button onClick={()=>setLight(!light)} aria-label={t('Switch theme','Сменить тему')} aria-pressed={light}>
+                <a className="language" href={import.meta.env.BASE_URL + t('ru/', '')}
+                    hrefLang={t('ru','en')} aria-label={t('Switch to Russian','Переключить на английский')}
+                    onClick={e=>{ e.currentTarget.hash = window.location.hash }}>{t('RU','EN')}</a>
+                <button onClick={toggleTheme} aria-label={t('Switch theme','Сменить тему')} aria-pressed={light}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
                         {light ? <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/> : <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></>}
                     </svg>
