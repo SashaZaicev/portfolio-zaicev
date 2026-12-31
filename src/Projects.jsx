@@ -1,71 +1,34 @@
-import React from 'react';
-import styles from './Projects.module.css'
-import BlockTitle from "./BlockTitle";
-import todolistBgImg from './assets/img/todolist.png'
-import socialnetworkBgImg from './assets/img/social-network.jpg'
-import phoneshopBgImg from './assets/img/phone-shop.png'
-import webPhotoImg from './assets/img/webPhoto.png'
-import Project from "./Project";
-import Fade from 'react-reveal/Fade';
+import React, {useState} from 'react'
+import {getCases, Cover, CaseDialog} from './Cases'
 
-function Projects() {
-    const todolistImg = {
-        backgroundImage: `url(${todolistBgImg})`
-    };
-    const socialnetworkImg = {
-        backgroundImage: `url(${socialnetworkBgImg})`
-    };
-    const phoneshopImg = {
-        backgroundImage: `url(${phoneshopBgImg})`
-    };
-    const photoWebImg = {
-        backgroundImage: `url(${webPhotoImg})`
-    };
-    return (
-        <div className={styles.projects} id={'projects'}>
-            <Fade bottom>
-                <div className={styles.container}>
-                    {/*<div className={styles.headerTitle}>*/}
-                    <BlockTitle title={"My projects"}/>
-                    {/*<div className={styles.line}></div>*/}
-                    {/*</div>*/}
-                    {/*<div className={styles.tableSkills}>*/}
-                    <div className={styles.projectsWrapper}>
-                        <Project title={"To do list"}
-                                 style={todolistImg}
-                                 description={'To do list for every day on the week'}
-                                 href_first={'https://sashazaicev.github.io/to-do-list-zaicev/'}
-                                 href_second={'https://github.com/SashaZaicev/to-do-list-zaicev'}
-                        />
+const archive = [
+    ['To-do list','to-do-list-zaicev'], ['Social network','social_network_zaicev'],
+    ['Social network TS','social-network-ts'], ['Phone shop','react-phone-store','https://react-phone-store-zaicev.netlify.com/'],
+    ['Photo portfolio','photo_web']
+]
+export default function Projects({ru}) {
 
-                        <Project title={"Socialnetwork"}
-                                 style={socialnetworkImg}
-                                 description={'Social network: research project,\n' +
-                                 'sharpening skills'}
-                                 href_first={'https://sashazaicev.github.io/social_network_zaicev/'}
-                                 href_second={'https://github.com/SashaZaicev/social_network_zaicev'}
-                                 href_third={'https://sashazaicev.github.io/social-network-ts/'}
-                                 href_fourth={'https://github.com/SashaZaicev/social-network-ts'}
-
-                        />
-
-                        <Project title={"Phone-shop"}
-                                 style={phoneshopImg}
-                                 description={'Mobile phone shop with use paypal'}
-                                 href_first={'https://react-phone-store-zaicev.netlify.com/'}
-                                 href_second={'https://github.com/SashaZaicev/react-phone-store'}
-                        />
-                        <Project title={"Web-Photo"}
-                                 style={photoWebImg}
-                                 description={'For photographer with reverse form'}
-                                 href_first={'https://sashazaicev.github.io/photo_web/'}
-                                 href_second={'https://github.com/SashaZaicev/photo_web'}
-                        />
-                    </div>
+    const [selected, setSelected] = useState(null)
+    const cases = getCases(ru)
+    return <section id="projects" className="wrap section">
+        <h2>{ru ? 'Избранные проекты' : 'Selected work'}</h2>
+        <div className="cards">{cases.map(item =>
+            <article key={item.id} className="case">
+                <Cover item={item} ru={ru}/>
+                <div className="caption">
+                    <small>{item.tech}</small>
+                    <h3><button aria-haspopup="dialog" onClick={()=>setSelected(item.id)}>
+                        {item.title}<span aria-hidden="true">{item.video ? '▶' : '↗'}</span>
+                    </button></h3>
+                    <p>{item.intro}</p>
                 </div>
-            </Fade>
-        </div>
-    );
+            </article>)}</div>
+        {selected && <CaseDialog item={cases.find(item=>item.id===selected)} ru={ru} close={()=>setSelected(null)}/>}
+        <details><summary>{ru ? 'Ранние проекты и код' : 'Earlier work and source code'}</summary>
+            {archive.map(([name,repo,site])=><div className="links" key={repo}>
+                <a href={site || 'https://sashazaicev.github.io/'+repo+'/'}>{name} ↗</a>
+                <a href={'https://github.com/SashaZaicev/'+repo}>GitHub ↗</a>
+            </div>)}
+        </details>
+    </section>
 }
-
-export default Projects;

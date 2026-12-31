@@ -1,43 +1,33 @@
-import React from 'react';
-import styles from './Contacts.module.css'
-import BlockTitle from "./BlockTitle";
-import Fade from 'react-reveal/Fade';
-import emailjs from 'emailjs-com';
+import React, {useState} from 'react'
+import emailjs from 'emailjs-com'
 
-function Contacts() {
-    function sendEmail(e) {
-        console.log(e)
-        e.preventDefault();
-        e.target.reset();
-
-        emailjs.sendForm('service_1i4a8m8', 'template_f61p9zj', e.target, 'user_UvAgBrcpDMGIoNpmxFnZ0')
-            .then((result) => {
-                console.log(result.text);
-            }, (error) => {
-                console.log(error.text);
-            });
+export default function Contacts({ru}) {
+    const [state,setState] = useState('idle')
+    const t = (en,rus) => ru ? rus : en
+    const offline = window.location.protocol === 'file:'
+    async function send(e) {
+        e.preventDefault()
+        if (offline || state === 'sending') return
+        const form = e.currentTarget
+        setState('sending')
+        try {
+            await emailjs.sendForm('service_1i4a8m8', 'template_f61p9zj', form, 'user_UvAgBrcpDMGIoNpmxFnZ0')
+            form.reset()
+            setState('sent')
+        } catch {
+            setState('error')
+        }
     }
-
-    return (
-        <div id={'contacts'} className={styles.contacts}>
-            <Fade bottom>
-                <div className={styles.container}>
-                    <BlockTitle title={"Contacts"}/>
-                    <form className={styles.formWrapper} onSubmit={sendEmail} id="contactform" name="contact"
-                          method="post">
-                        <input type="hidden" name="contact_number"/>
-                        <input className={styles.formArea} name="from_name" placeholder="Name" type="text" cols="30"/>
-                        <input className={styles.formArea} name="user_email" placeholder="e-mail" type="email"/>
-                        <textarea className={styles.messageArea} name="message"
-                                  placeholder="This form works, but sends your message to a test mail. Please, if you want to write to me, use the contacts listed below."
-                                  id="" cols="30"
-                                  rows="10"/>
-                        <button className={styles.btnSubmit} value="Send" type="submit">SEND</button>
-                    </form>
-                </div>
-            </Fade>
-        </div>
-    );
+    return <details>
+        <summary>{t('Try the demo form','Открыть демоформу')}</summary>
+        <p>{offline ? t('Sending is disabled in this preview.', 'В этой версии для просмотра отправка отключена.') : t('Messages go to a test inbox. For work enquiries, use LinkedIn or Telegram.','Письма попадают в тестовый ящик. По работе пишите в LinkedIn или Telegram.')}</p>
+        <form onSubmit={send} id="contactform" name="contact" method="post">
+            <input type="hidden" name="contact_number"/>
+            <label>{t('Name','Имя')}<input name="from_name" required/></label>
+            <label>Email<input name="user_email" type="email" required/></label>
+            <label>{t('Message','Сообщение')}<textarea name="message" required/></label>
+            <button type="submit" className="primary" disabled={offline || state==='sending'}>{state==='sending' ? '…' : t('Send test message','Отправить тестовое сообщение')}</button>
+            <span role="status">{state==='error' ? t('Could not send. Try again.','Ошибка отправки. Попробуйте ещё раз.') : state==='sent' && t('Test message sent.','Тестовое сообщение отправлено.')}</span>
+        </form>
+    </details>
 }
-
-export default Contacts;
